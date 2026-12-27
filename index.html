@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d3b24">
+<title>Marcador de mus</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--hi:#17603a;--text:#faf3df;--felt:#0f4529;--deep:#082a19;--cream:#faf3df;--ink:#20180f;--oros:#c98a12;--copas:#b3261e;--espadas:#1f5b8f;--bastos:#3a7a2c}
+/* 1rem = 16px en una pantalla de 844x390; todo escala con ella */
+html{height:100%;overflow:hidden;font-size:min(calc(100vw/52.75),calc(100vh/24.375));font-size:min(calc(100dvw/52.75),calc(100dvh/24.375))}
+body{height:100%}
+body{background:radial-gradient(ellipse at center,var(--hi),var(--felt) 50%,var(--deep));color:var(--text);font-family:system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(18.75rem,1.45fr) minmax(0,1fr);grid-template-areas:"a mid b";gap:1.0625rem;padding:max(0.5rem,env(safe-area-inset-top)) max(0.875rem,env(safe-area-inset-right)) max(0.5rem,env(safe-area-inset-bottom)) max(0.875rem,env(safe-area-inset-left))}
+button{font:700 1.0625rem system-ui,sans-serif;color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent);border:1px solid color-mix(in srgb,var(--text) 28%,transparent);border-radius:0.625rem;cursor:pointer;min-width:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s}
+button:active{transform:scale(.93);background:color-mix(in srgb,var(--text) 28%,transparent)}
+button:disabled{opacity:.3;cursor:default;transform:none}
+:focus-visible{outline:0.1875rem solid var(--oros);outline-offset:2px}
+svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.team{display:flex;flex-direction:column;gap:0.625rem;min-width:0;min-height:0}
+.name{width:100%;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 35%,transparent);border-radius:0;color:var(--text);font:700 1.4375rem system-ui,sans-serif;text-align:center;padding:2px 0 0.375rem;user-select:text;-webkit-user-select:text}
+/* Naipe: el marco se corta segun el palo (la "pinta") */
+.card{position:relative;background:var(--cream);color:var(--ink);border-radius:0.75rem;box-shadow:0 0.375rem 1.125rem rgba(0,0,0,.4);display:grid;place-items:center;container-type:size;font-family:system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.card::before{content:"";position:absolute;inset:0.4375rem;border:2px solid var(--suit);border-radius:0.375rem}
+.card::after{content:"";position:absolute;inset:0.4375rem 0.875rem;background:var(--cuts,none)}
+.card span{position:relative;z-index:1;line-height:1}
+.team .card{flex:1;min-height:0}.card{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}.card:active{transform:scale(.97)}
+.team .card span{font-size:min(72cqh,46cqw)}
+#a{grid-area:a;--suit:var(--copas)}#b{grid-area:b;--suit:var(--espadas)}
+.pts,.games{display:grid;gap:0.5rem}
+.pts{grid-template-columns:repeat(3,1fr)}.pts button{height:4.125rem;font-size:1.5rem}
+.games{grid-template-columns:1fr 1fr .7fr 1fr;gap:0.375rem;align-items:center}
+#b .games{grid-template-columns:1fr .7fr 1fr 1fr}.games i{display:none}
+.games button{height:3.25rem;font-size:1.5rem}
+.count{text-align:center;font:700 2.5rem/1 system-ui,sans-serif}
+#mid{grid-area:mid;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:0.75rem;min-height:0}
+.lance{display:grid;grid-template:repeat(2,minmax(0,1fr))/1fr minmax(6.25rem,1fr) 1fr;gap:0.25rem 0.625rem;align-items:center}
+.lance h2{position:relative;z-index:1;color:var(--suit);height:32cqh}.lance h2 svg{height:100%;width:auto;stroke-width:2.5}
+.lance button{height:100%;width:100%;font-size:1.3125rem}
+.lance .card{grid-area:1/2/3/3;height:100%;width:100%;align-content:center;gap:1px}
+.lance .card::before{inset:0.25rem;border-width:1.5px}.lance .card::after{inset:0.25rem 0.625rem}
+.lance .card span{font-size:min(42cqh,44cqw);margin-top:-3cqh}
+/* color por funcion: +1, +5, -1; el resto neutro */
+main button,.team .card{--suit:color-mix(in srgb,var(--text) 45%,var(--felt))}
+button:is([data-s$=",1"],[data-p$=",1"],[data-g$=",1"]){--suit:var(--uno)}
+button:is([data-s$=",5"],[data-p$=",5"]){--suit:var(--cinco)}
+button:is([data-s$=",-1"],[data-g$=",-1"]){--suit:var(--menos)}
+main button{background:color-mix(in srgb,var(--suit) var(--mix,38%),var(--felt));border:1.5px solid color-mix(in srgb,var(--suit) 85%,var(--text))}
+main button:active{background:var(--suit)}.send svg{width:3.25rem;height:1.625rem}
+.oros{--suit:var(--oros)}
+.copas{--suit:var(--copas);--cuts:linear-gradient(90deg,transparent 45%,var(--cream) 45% 55%,transparent 55%)}
+.espadas{--suit:var(--espadas);--cuts:linear-gradient(90deg,transparent 28%,var(--cream) 28% 38%,transparent 38% 62%,var(--cream) 62% 72%,transparent 72%)}
+.bastos{--suit:var(--bastos);--cuts:linear-gradient(90deg,transparent 18%,var(--cream) 18% 27%,transparent 27% 45.5%,var(--cream) 45.5% 54.5%,transparent 54.5% 73%,var(--cream) 73% 82%,transparent 82%)}
+.head{display:flex;gap:0.375rem;align-items:center}.head .name{flex:1;min-width:0}
+#theme{width:2.75rem;height:2.75rem;flex:none}
+dialog{margin:auto;width:42.5rem;max-height:94%;overflow:auto;padding:1rem;border:1px solid color-mix(in srgb,var(--text) 28%,transparent);border-radius:1rem;background:var(--felt);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{font:700 1.375rem system-ui,sans-serif;margin-bottom:0.75rem}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.375rem,1fr));gap:0.625rem}
+#list button{height:4.75rem;font-size:1rem;border-width:2px}
+#list button[aria-pressed=true]{outline:0.1875rem solid var(--text);outline-offset:1px}
+#list i{display:inline-block;width:0.75rem;height:0.75rem;border-radius:50%;margin:0.5rem 2px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* movil en vertical: el marcador se gira para jugar siempre en horizontal */
+@media(orientation:portrait){
+html{font-size:min(calc(100vh/52.75),calc(100vw/24.375));font-size:min(calc(100dvh/52.75),calc(100dvw/24.375))}
+body{position:fixed;top:0;left:100%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}
+main{padding:max(.5rem,env(safe-area-inset-right)) max(.875rem,env(safe-area-inset-bottom)) max(.5rem,env(safe-area-inset-left)) max(.875rem,env(safe-area-inset-top))}
+dialog{position:fixed;inset:auto;top:50%;left:50%;margin:0;max-width:none;max-height:94vw;transform:translate(-50%,-50%) rotate(90deg)}}
+</style>
+</head>
+<body>
+<main>
+<section class="team" id="a">
+<div class="head"><button id="theme" aria-label="Tema de colores" title="Tema de colores"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2.2-1.2 1.6-2.5-.7-1.6.3-3 2-3H18a3 3 0 0 0 3-3C21 7 17 3 12 3zM7.5 12v.01M10 7.7v.01M15 7.7v.01"/></svg></button><input class="name" id="na" aria-label="Nombre del equipo 1" maxlength="12" autocomplete="off"></div>
+<div class="card copas" data-s="a,1"><span id="sa"></span></div>
+<div class="pts"><button data-s="a,-1">−1</button><button data-s="a,1">+1</button><button data-s="a,5">+5</button></div>
+<div class="games"><button id="new" aria-label="Nueva partida: poner puntos a cero" title="Nueva partida"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M5.5 6l1 15h11l1-15M10 10.5v6M14 10.5v6"/></svg></button><i></i><button data-g="a,-1" aria-label="Quitar juego">−</button><div class="count" title="Juegos ganados"><span id="ga"></span></div><button data-g="a,1" aria-label="Sumar juego">+</button></div>
+</section>
+<section id="mid"></section>
+<section class="team" id="b">
+<div class="head" style="min-height:2.75rem"><input class="name" id="nb" aria-label="Nombre del equipo 2" maxlength="12" autocomplete="off"></div>
+<div class="card espadas" data-s="b,1"><span id="sb"></span></div>
+<div class="pts"><button data-s="b,5">+5</button><button data-s="b,1">+1</button><button data-s="b,-1">−1</button></div>
+<div class="games"><button data-g="b,1" aria-label="Sumar juego">+</button><div class="count" title="Juegos ganados"><span id="gb"></span></div><button data-g="b,-1" aria-label="Quitar juego">−</button><i></i><button id="undo" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Tema de colores</h2><div id="list"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), KEY='mus';
+// rey (corona), as, dos cartas iguales y 31
+const ICONS=['<path d="M8 25 5 8l8 6 7-10 7 10 8-6-3 17zM8 29h24"/>',
+'<rect x="10" y="2" width="20" height="28" rx="3"/><path d="m17 11 4-3v16M17 24h8"/>',
+'<g transform="rotate(-10 11 17)"><rect x="3" y="5" width="15" height="23" rx="2.5"/><circle cx="10.5" cy="16.5" r="3" fill="currentColor"/></g><g transform="rotate(10 29 17)"><rect x="22" y="5" width="15" height="23" rx="2.5"/><circle cx="29.5" cy="16.5" r="3" fill="currentColor"/></g>',
+'<rect x="4" y="2" width="32" height="28" rx="3"/><text x="20" y="23" text-anchor="middle" font-size="20" font-weight="700" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">31</text>'];
+const LANCES=[['Grande','oros'],['Chica','copas'],['Pares','espadas'],['Juego','bastos']];
+$('mid').innerHTML=LANCES.map(([n,p],i)=>`<div class="lance ${p}"><button data-p="${i},1" aria-label="${n} +1">+1</button><div class="card ${p}" data-p="${i},2"><h2 aria-label="${n}" title="${n}"><svg viewBox="0 0 40 32" aria-hidden="true">${ICONS[i]}</svg></h2><span id="p${i}"></span></div><button data-p="${i},5" aria-label="${n} +5">+5</button>
+<button class="send" data-w="${i},a" aria-label="${n} para el equipo 1"><svg viewBox="0 0 52 26"><path d="M50 13H3M15 3 3 13l12 10"/></svg></button><button class="send" data-w="${i},b" aria-label="${n} para el equipo 2"><svg viewBox="0 0 52 26"><path d="M2 13h47M37 3l12 10-12 10"/></svg></button></div>`).join('');
+let st={s:{a:0,b:0},g:{a:0,b:0},p:[0,0,0,0]}, hist=[], names={a:'Equipo 1',b:'Equipo 2'};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)({st,hist,names}=d)}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({st,hist,names}))}catch{}};
+let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(save,150)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function put(id,v){const e=$(id),old=e.textContent;if(old===String(v))return;e.textContent=v;
+  if(old!==''&&!calm.matches)e.animate([{transform:'scale(1.06)'},{transform:'none'}],{duration:120,easing:'ease-out'})}
+function draw(){
+  for(const t of 'ab'){put('s'+t,st.s[t]);put('g'+t,st.g[t])}
+  st.p.forEach((v,i)=>{put('p'+i,v);document.querySelectorAll(`[data-w^="${i},"]`).forEach(b=>b.disabled=!v)});
+  $('undo').disabled=!hist.length;later()}
+// sonidos: lista de notas [Hz, inicio s, duracion s]
+const SND={'1':[[660,0,.09]],'2':[[660,0,.08],[880,.07,.1]],'5':[[660,0,.07],[830,.06,.07],[1100,.12,.14]],'-1':[[330,0,.12]],
+  bote:[[523,0,.12],[659,.08,.12],[784,.16,.12],[1047,.24,.3]],borrar:[[440,0,.12],[330,.1,.12],[220,.2,.25]],undo:[[587,0,.08],[440,.08,.12]],tema:[[988,0,.06]],
+  gana:[[523,0,.16],[523,.16,.1],[523,.27,.1],[659,.38,.25],[523,.6,.16],[659,.76,.16],[784,.92,.4],[784,1.3,.14],[880,1.44,.14],[988,1.58,.14],[1047,1.74,.9],[784,1.74,.9],[659,1.74,.9]]};
+let ac;try{ac=new AudioContext({latencyHint:'interactive'})}catch{}
+function snd(k){try{
+  ac??=new AudioContext();if(ac.state!=='running')ac.resume();
+  for(const[hz,at,len]of SND[k]){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+    o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+}catch{}}
+function change(k,f){const old=JSON.stringify(st);f();if(JSON.stringify(st)!==old){hist.push(old);if(hist.length>200)hist.shift();const was=JSON.parse(old).s;snd(['a','b'].some(t=>was[t]<40&&st.s[t]>=40)?'gana':k)}draw()}
+// nombre, centro, fondo, borde, texto, carta, numero, oros, copas, espadas, bastos, +1, +5, -1
+const VARS=['hi','felt','deep','text','cream','ink','oros','copas','espadas','bastos','uno','cinco','menos'];
+const THEMES=`Tapete #17603a #0f4529 #082a19 #faf3df #faf3df #20180f #c98a12 #b3261e #1f5b8f #3a7a2c #17938c #7d4a9e #d0601c
+Dark+ #252526 #1e1e1e #181818 #d4d4d4 #2d2d30 #ffffff #dcdcaa #f44747 #569cd6 #6a9955 #4ec9b0 #c586c0 #e08a4f
+Light+ #ffffff #f3f3f3 #e5e5e5 #333333 #ffffff #1e1e1e #b07d00 #cd3131 #0066b8 #008000 #0f9aa8 #9a3fc4 #d9730d
+Monokai #32332b #272822 #1e1f1c #f8f8f2 #3e3d32 #f8f8f2 #e6db74 #f92672 #66d9ef #a6e22e #2fb8a0 #ae81ff #fd971f
+Dracula #343746 #282a36 #1e1f29 #f8f8f2 #44475a #f8f8f2 #f1fa8c #ff5555 #bd93f9 #50fa7b #8be9fd #ff79c6 #ffa04d
+One·Dark #2f343f #282c34 #21252b #d7dae0 #3a3f4b #ffffff #e5c07b #e06c75 #61afef #98c379 #56b6c2 #c678dd #d98a4a
+Nord #3b4252 #2e3440 #272c36 #eceff4 #434c5e #eceff4 #ebcb8b #e0626f #81a1c1 #a3be8c #6fc2bd #b48ead #d0805a
+Solarized #073642 #002b36 #00212b #eee8d5 #fdf6e3 #073642 #b58900 #dc322f #268bd2 #859900 #2aa198 #8a6fd0 #d9701a`.split('\n').map(l=>l.split(' '));
+$('list').innerHTML=THEMES.map(([n,...c],i)=>`<button data-t="${i}" style="background:${c[1]};color:${c[3]};border-color:${c[4]}">${n.replace('·',' ')}<br>${c.slice(6).map(x=>`<i style="background:${x}"></i>`).join('')}</button>`).join('');
+function theme(i){const[,...c]=THEMES[i]||THEMES[0];VARS.forEach((v,k)=>document.documentElement.style.setProperty('--'+v,c[k]));
+  document.documentElement.style.setProperty('--mix',c[4]===THEMES[0][5]||c[4]==='#fdf6e3'?'72%':'38%'); // fondos muy tenidos: mas color para que no salga marron
+  document.querySelector('[name=theme-color]').content=c[1];
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==i))}
+let saved=0;try{saved=localStorage.getItem('mus-tema')||0}catch{}theme(saved);
+// Los puntos cuentan al apoyar el dedo; la ventana de temas y el teclado usan el click normal
+document.addEventListener('pointerdown',e=>{if(e.button===0&&!e.target.closest('dialog,#theme'))act(e)});
+document.addEventListener('click',e=>{if(ac?.state==='suspended')ac.resume();if(e.detail===0||e.target.closest('dialog,#theme'))act(e)});
+function act(e){
+  if(e.target===$('dlg'))return $('dlg').close();const b=e.target.closest('button,.card');if(!b||b.disabled)return;const d=b.dataset;
+  if(b.id==='theme'){$('dlg').showModal();snd('tema')}
+  else if(d.t){theme(d.t);snd('tema');try{localStorage.setItem('mus-tema',d.t)}catch{}$('dlg').close()}
+  else if(b.id==='undo'){if(hist.length){st=JSON.parse(hist.pop());snd('undo')}draw()}
+  else if(b.id==='new')change('borrar',()=>{st.s={a:0,b:0};st.p=[0,0,0,0]});
+  else if(d.p){const[i,n]=d.p.split(',');change(n,()=>st.p[i]+=+n)}
+  else if(d.w){const[i,t]=d.w.split(',');change('bote',()=>{st.s[t]+=st.p[i];st.p[i]=0})}
+  else{const k=d.s?'s':'g',[t,n]=d[k].split(',');change(n,()=>st[k][t]=Math.max(0,st[k][t]+ +n))}
+}
+for(const t of 'ab'){const e=$('n'+t);e.value=names[t];e.oninput=()=>{names[t]=e.value;save()};e.onkeydown=v=>{if(v.key==='Enter')e.blur()}}
+draw();
+</script>
+</body>
+</html>
